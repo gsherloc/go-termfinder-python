@@ -1,0 +1,32 @@
+[
+  {
+    "name": "correction and FDR with empty draws",
+    "genes": ["FIRST", "SECOND", "OUTSIDE"],
+    "population": ["FIRST", "SECOND", "UNKNOWN1", "UNKNOWN2"],
+    "correction": "simulation",
+    "calculate_fdr": true,
+    "draws": [["DB1", "DB2"], ["DB1", "NO_DETERMINED_DATABASE_ID_UNKNOWN1"]]
+  },
+  {
+    "name": "no matching simulated result",
+    "genes": ["FIRST", "SECOND"],
+    "correction": "simulation",
+    "calculate_fdr": true,
+    "draws": [["DB1", "DB3"]]
+  },
+  {
+    "name": "FDR with tied observed results",
+    "genes": ["GENE1", "GENE2", "GENE3", "GENE4"],
+    "correction": "none",
+    "calculate_fdr": true,
+    "draws": [["DB1", "DB2", "DB3", "DB4"]]
+  },
+  {
+    "name": "unannotated background members",
+    "genes": ["UNKNOWN1", "UNKNOWN2"],
+    "population": ["FIRST", "SECOND", "UNKNOWN1", "UNKNOWN2"],
+    "correction": "bonferroni",
+    "calculate_fdr": true,
+    "draws": [["DB1", "DB2"], ["NO_DETERMINED_DATABASE_ID_UNKNOWN1", "NO_DETERMINED_DATABASE_ID_UNKNOWN2"]]
+  }
+]

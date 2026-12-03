@@ -81,7 +81,18 @@ class EnrichmentTest(unittest.TestCase):
         self.assertEqual(expanded.total_num_genes, 8)
         self.assertRaisesRegex(ValueError, "mutually exclusive", TermFinder, self.ontology,
                                self.annotations, population=[], total_num_genes=8)
-        self.assertRaisesRegex(ValueError, "correction", finder.find_terms, [], correction="simulation")
+        self.assertRaisesRegex(ValueError, "correction", finder.find_terms, [], correction="unsupported")
+
+    def test_validation_oversized_query_and_recovery(self):
+        for size in (-1, 1.5, True, "8"):
+            with self.subTest(size=size):
+                self.assertRaisesRegex(ValueError, "nonnegative integer", TermFinder,
+                                       self.ontology, self.annotations, total_num_genes=size)
+        self.assertRaisesRegex(TypeError, "iterable of names", self.finder.find_terms, "FIRST")
+        self.assertEqual(self.finder.find_terms(["FIRST", "SECOND", "GENE3", "GENE4", "ABSENT"]), [])
+        result, = self.finder.find_terms(["  FIRST  ", "", "  ", "SECOND"])
+        self.assertEqual(result.annotated_genes, {"DB1": "FIRST", "DB2": "SECOND"})
+        self.assertEqual(result.query_count, 2)
 
     def test_exact_tails_against_sample_enumeration(self):
         for population in range(1, 7):

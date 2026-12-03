@@ -1,0 +1,33 @@
+{
+  "query_size": 4,
+  "background_size": 20,
+  "results": {
+    "full": {
+      "go_id": "GO:9000001", "term": "Test process", "p_value": 0.005,
+      "corrected_p_value": 0.01, "query_count": 2, "background_count": 5,
+      "annotated_genes": {"DB2": "GENE2", "DB1": "GENE1"},
+      "fdr_rate": 0.125, "expected_false_positives": 0.25
+    },
+    "partial": {
+      "go_id": "GO:9000002", "term": "Missing count", "p_value": 0.007,
+      "corrected_p_value": 0.02, "query_count": 2, "background_count": 5,
+      "annotated_genes": {"DB3": "GENE3"}, "fdr_rate": 0.125
+    },
+    "raw": {
+      "go_id": "GO:9000003", "term": "Raw only", "p_value": 0.004,
+      "corrected_p_value": null, "query_count": 2, "background_count": 3,
+      "annotated_genes": {"DB1": "GENE1"}
+    },
+    "zero": {
+      "go_id": "GO:9000004", "term": "No simulated match", "p_value": 0,
+      "corrected_p_value": 0.001, "num_observations": 0, "query_count": 2, "background_count": 2,
+      "annotated_genes": {"DB2": "GENE2"}, "fdr_rate": 0, "expected_false_positives": 0
+    }
+  },
+  "cases": [
+    {"name": "mixed results", "results": ["full", "partial", "raw", "zero"]},
+    {"name": "corrected versus raw cutoff", "results": ["full", "partial", "raw"], "cutoff": 0.01},
+    {"name": "strict zero cutoff", "results": ["full", "zero"], "cutoff": 0},
+    {"name": "empty results", "results": []}
+  ]
+}

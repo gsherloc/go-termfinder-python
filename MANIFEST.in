@@ -1,1 +1,2 @@
-recursive-include tests *.py *.obo *.gaf
+recursive-include tests *.py *.obo *.gaf *.json *.tsv
+include tools/perl_oracle.pl tools/perl_report_oracle.pl

@@ -1,0 +1,108 @@
+{
+   "FDR with tied observed results" : {
+      "discarded_genes" : [],
+      "draws" : 50,
+      "results" : [
+         {
+            "annotated_genes" : {
+               "DB3" : "GENE3",
+               "DB4" : "GENE4"
+            },
+            "background_count" : 2,
+            "corrected_p_value" : null,
+            "expected_false_positives" : 2,
+            "fdr_observations" : 2,
+            "fdr_rate" : 1,
+            "go_id" : "GO:0008150",
+            "num_observations" : null,
+            "p_value" : 1,
+            "query_count" : 2,
+            "term" : "biological_process"
+         },
+         {
+            "annotated_genes" : {
+               "DB1" : "GENE1",
+               "DB2" : "GENE2"
+            },
+            "background_count" : 2,
+            "corrected_p_value" : null,
+            "expected_false_positives" : 2,
+            "fdr_observations" : 2,
+            "fdr_rate" : 1,
+            "go_id" : "GO:9000001",
+            "num_observations" : null,
+            "p_value" : 1,
+            "query_count" : 2,
+            "term" : "test process"
+         }
+      ]
+   },
+   "correction and FDR with empty draws" : {
+      "discarded_genes" : [
+         "OUTSIDE"
+      ],
+      "draws" : 1050,
+      "results" : [
+         {
+            "annotated_genes" : {
+               "DB1" : "FIRST",
+               "DB2" : "SECOND"
+            },
+            "background_count" : 2,
+            "corrected_p_value" : 0.5,
+            "expected_false_positives" : 0.5,
+            "fdr_observations" : 0.5,
+            "fdr_rate" : 0.5,
+            "go_id" : "GO:9000001",
+            "num_observations" : 500,
+            "p_value" : 0.166666666666667,
+            "query_count" : 2,
+            "term" : "test process"
+         }
+      ]
+   },
+   "no matching simulated result" : {
+      "discarded_genes" : [],
+      "draws" : 1050,
+      "results" : [
+         {
+            "annotated_genes" : {
+               "DB1" : "FIRST",
+               "DB2" : "SECOND"
+            },
+            "background_count" : 2,
+            "corrected_p_value" : 0.001,
+            "expected_false_positives" : 0,
+            "fdr_observations" : 0,
+            "fdr_rate" : 0,
+            "go_id" : "GO:9000001",
+            "num_observations" : 0,
+            "p_value" : 0.166666666666667,
+            "query_count" : 2,
+            "term" : "test process"
+         }
+      ]
+   },
+   "unannotated background members" : {
+      "discarded_genes" : [],
+      "draws" : 50,
+      "results" : [
+         {
+            "annotated_genes" : {
+               "NO_DETERMINED_DATABASE_ID_UNKNOWN1" : "UNKNOWN1",
+               "NO_DETERMINED_DATABASE_ID_UNKNOWN2" : "UNKNOWN2"
+            },
+            "background_count" : 2,
+            "corrected_p_value" : 0.166666666666667,
+            "expected_false_positives" : 1,
+            "fdr_observations" : 1,
+            "fdr_rate" : 1,
+            "go_id" : "GO:XXXXXXX",
+            "num_observations" : null,
+            "p_value" : 0.166666666666667,
+            "query_count" : 2,
+            "term" : "unannotated"
+         }
+      ]
+   }
+}

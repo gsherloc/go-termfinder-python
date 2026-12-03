@@ -1,0 +1,38 @@
+format-version: 1.2
+
+[Term]
+id: GO:0008150
+name: biological_process
+namespace: biological_process
+
+[Term]
+id: GO:9100001
+name: left branch
+namespace: biological_process
+is_a: GO:0008150
+
+[Term]
+id: GO:9100002
+name: right branch
+namespace: biological_process
+is_a: GO:0008150
+
+[Term]
+id: GO:9100003
+name: shared descendant
+namespace: biological_process
+alt_id: GO:9100006
+is_a: GO:9100001
+relationship: part_of GO:9100002
+
+[Term]
+id: GO:9100004
+name: left-only descendant
+namespace: biological_process
+is_a: GO:9100001
+
+[Term]
+id: GO:9100005
+name: right-only descendant
+namespace: biological_process
+is_a: GO:9100002

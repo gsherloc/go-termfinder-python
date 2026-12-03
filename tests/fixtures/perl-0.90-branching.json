@@ -1,0 +1,115 @@
+{
+   "diamond, alternative annotation, and tied parents" : {
+      "discarded_genes" : [],
+      "draws" : 1050,
+      "results" : [
+         {
+            "annotated_genes" : {
+               "DB_A" : "ALPHA",
+               "DB_B" : "BETA",
+               "DB_C" : "C"
+            },
+            "background_count" : 3,
+            "corrected_p_value" : 0.25,
+            "expected_false_positives" : 0.52,
+            "fdr_observations" : 0.52,
+            "fdr_rate" : 0.26,
+            "go_id" : "GO:9100001",
+            "num_observations" : 250,
+            "p_value" : 0.0714285714285713,
+            "query_count" : 3,
+            "term" : "left branch"
+         },
+         {
+            "annotated_genes" : {
+               "DB_A" : "ALPHA",
+               "DB_B" : "BETA",
+               "DB_D" : "D"
+            },
+            "background_count" : 3,
+            "corrected_p_value" : 0.25,
+            "expected_false_positives" : 0.52,
+            "fdr_observations" : 0.52,
+            "fdr_rate" : 0.26,
+            "go_id" : "GO:9100002",
+            "num_observations" : 250,
+            "p_value" : 0.0714285714285713,
+            "query_count" : 3,
+            "term" : "right branch"
+         },
+         {
+            "annotated_genes" : {
+               "DB_A" : "ALPHA",
+               "DB_B" : "BETA"
+            },
+            "background_count" : 2,
+            "corrected_p_value" : 0.75,
+            "expected_false_positives" : 1.78,
+            "fdr_observations" : 1.78,
+            "fdr_rate" : 0.593333333333333,
+            "go_id" : "GO:9100003",
+            "num_observations" : 750,
+            "p_value" : 0.214285714285714,
+            "query_count" : 2,
+            "term" : "shared descendant"
+         }
+      ]
+   },
+   "restricted diamond with an unannotated background member" : {
+      "discarded_genes" : [
+         "D"
+      ],
+      "draws" : 50,
+      "results" : [
+         {
+            "annotated_genes" : {
+               "DB_A" : "ALPHA",
+               "DB_B" : "BETA",
+               "DB_C" : "C"
+            },
+            "background_count" : 3,
+            "corrected_p_value" : 0.342857142857142,
+            "expected_false_positives" : 0.34,
+            "fdr_observations" : 0.34,
+            "fdr_rate" : 0.34,
+            "go_id" : "GO:9100001",
+            "num_observations" : null,
+            "p_value" : 0.114285714285714,
+            "query_count" : 3,
+            "term" : "left branch"
+         },
+         {
+            "annotated_genes" : {
+               "DB_A" : "ALPHA",
+               "DB_B" : "BETA"
+            },
+            "background_count" : 2,
+            "corrected_p_value" : 0.857142857142856,
+            "expected_false_positives" : 2,
+            "fdr_observations" : 2,
+            "fdr_rate" : 0.666666666666667,
+            "go_id" : "GO:9100002",
+            "num_observations" : null,
+            "p_value" : 0.285714285714285,
+            "query_count" : 2,
+            "term" : "right branch"
+         },
+         {
+            "annotated_genes" : {
+               "DB_A" : "ALPHA",
+               "DB_B" : "BETA"
+            },
+            "background_count" : 2,
+            "corrected_p_value" : 0.857142857142856,
+            "expected_false_positives" : 2,
+            "fdr_observations" : 2,
+            "fdr_rate" : 0.666666666666667,
+            "go_id" : "GO:9100003",
+            "num_observations" : null,
+            "p_value" : 0.285714285714285,
+            "query_count" : 2,
+            "term" : "shared descendant"
+         }
+      ]
+   }
+}
