@@ -1,0 +1,98 @@
+import itertools
+from math import comb
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from go_termfinder import AmbiguousGene, Annotations, Ontology, TermFinder
+from go_termfinder.enrichment import _upper_tail
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class ProvidersTest(unittest.TestCase):
+    def test_term_resolution_and_qualifiers(self):
+        ontology = Ontology.from_obo(FIXTURES / "parity.obo", aspect="P")
+        annotation = Annotations.from_gaf(FIXTURES / "parity.gaf")
+        self.assertEqual(ontology.root_id, "GO:0008150")
+        self.assertEqual(ontology.term("GO:9000002").go_id, "GO:9000001")
+        self.assertEqual(ontology.ancestors("GO:9000002"), {"GO:0008150"})
+        self.assertIsNone(ontology.term("GO:9999999"))
+        self.assertRaisesRegex(ValueError, "No root", Ontology.from_obo,
+                               FIXTURES / "parity.obo", aspect="F")
+        self.assertEqual(annotation.go_ids("DB4", "P"), {"GO:0008150"})
+        self.assertEqual(annotation.resolve("first"), "DB1")
+        self.assertIsNone(annotation.resolve("ABSENT"))
+        self.assertRaises(AmbiguousGene, annotation.resolve, "SHARED")
+
+    def test_invalid_ontology_edges(self):
+        base = (FIXTURES / "parity.obo").read_text()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "invalid.obo"
+            for parent, message in (("GO:9999999", "Missing OBO parent"),
+                                    ("GO:9000001", "Cycle")):
+                with self.subTest(parent=parent):
+                    path.write_text(base.replace("is_a: GO:0008150", f"is_a: {parent}"))
+                    self.assertRaisesRegex(ValueError, message, Ontology.from_obo, path)
+
+    def test_gaf_malformed_lines_are_skipped(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "annotations.gaf"
+            path.write_text((FIXTURES / "parity.gaf").read_text() + "malformed\n")
+            with self.assertWarnsRegex(UserWarning, "expected at least 15"):
+                annotations = Annotations.from_gaf(path)
+            self.assertEqual(set(annotations.database_ids), {"DB1", "DB2", "DB3", "DB4"})
+
+
+class EnrichmentTest(unittest.TestCase):
+    def setUp(self):
+        self.ontology = Ontology.from_obo(FIXTURES / "parity.obo")
+        self.annotations = Annotations.from_gaf(FIXTURES / "parity.gaf")
+        self.finder = TermFinder(self.ontology, self.annotations)
+
+    def test_perl_090_parity(self):
+        # Verified with the v0.90 Perl implementation and these same fixtures.
+        for genes in itertools.permutations(["FIRST", "SECOND", "SHARED"]):
+            with self.subTest(genes=genes):
+                result, = self.finder.find_terms(genes)
+                self.assertEqual(result.go_id, "GO:9000001")
+                self.assertEqual((result.query_count, result.background_count), (2, 2))
+                self.assertEqual(result.annotated_genes, {"DB1": "FIRST", "DB2": "SECOND"})
+                self.assertAlmostEqual(result.p_value, 1 / 6, places=14)
+                self.assertEqual(result.p_value, result.corrected_p_value)
+                self.assertEqual(self.finder.discarded_genes, ("SHARED",))
+
+    def test_direct_root_counts_and_ties(self):
+        results = self.finder.find_terms(["GENE1", "GENE2", "GENE3", "GENE4"], correction="none")
+        self.assertEqual([result.go_id for result in results], ["GO:0008150", "GO:9000001"])
+        self.assertEqual([result.p_value for result in results], [1.0, 1.0])
+        self.assertTrue(all(result.corrected_p_value is None for result in results))
+        self.assertEqual(results[0].annotated_genes, {"DB3": "GENE3", "DB4": "GENE4"})
+
+    def test_background_and_query_reuse(self):
+        finder = TermFinder(self.ontology, self.annotations, population=["FIRST", "SECOND", "UNKNOWN"])
+        self.assertRaisesRegex(ValueError, "background population", finder.find_terms, ["GENE4"])
+        result, = finder.find_terms(["FIRST", "DB1", "SECOND", "GENE4"])
+        self.assertEqual(result.p_value, 1 / 3)
+        self.assertEqual(finder.discarded_genes, ("GENE4",))
+        expanded = TermFinder(self.ontology, self.annotations, total_num_genes=8)
+        result, = expanded.find_terms(["FIRST", "SECOND"])
+        self.assertEqual(result.p_value, 1 / 28)
+        self.assertEqual(expanded.total_num_genes, 8)
+        self.assertRaisesRegex(ValueError, "mutually exclusive", TermFinder, self.ontology,
+                               self.annotations, population=[], total_num_genes=8)
+        self.assertRaisesRegex(ValueError, "correction", finder.find_terms, [], correction="simulation")
+
+    def test_exact_tails_against_sample_enumeration(self):
+        for population in range(1, 7):
+            for sample in range(population + 1):
+                subsets = list(itertools.combinations(range(population), sample))
+                for successes in range(population + 1):
+                    for hits in range(sample + 2):
+                        expected = sum(sum(gene < successes for gene in subset) >= hits
+                                       for subset in subsets) / comb(population, sample)
+                        self.assertEqual(_upper_tail(hits, sample, successes, population), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

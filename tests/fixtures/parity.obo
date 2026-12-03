@@ -1,0 +1,17 @@
+format-version: 1.2
+
+[Term]
+id: GO:0008150
+name: biological_process
+namespace: biological_process
+
+[Typedef]
+id: part_of
+name: part of
+
+[Term]
+id: GO:9000001
+name: test process
+namespace: biological_process
+alt_id: GO:9000002
+is_a: GO:0008150
