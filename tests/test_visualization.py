@@ -1,0 +1,65 @@
+from dataclasses import replace
+from io import StringIO
+from pathlib import Path
+import shutil
+import subprocess
+import unittest
+from unittest.mock import patch
+
+from go_termfinder import Annotations, Ontology, TermFinder, write_graph
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class GraphTest(unittest.TestCase):
+    def setUp(self):
+        self.ontology = Ontology.from_obo(FIXTURES / "branching.obo")
+        self.annotations = Annotations.from_gaf(FIXTURES / "branching.gaf")
+        self.results = TermFinder(self.ontology, self.annotations).find_terms(["ALPHA", "BETA", "C", "D"])
+
+    def draw(self, results=None, **options):
+        output = StringIO()
+        count = write_graph(self.results if results is None else results, ontology=self.ontology,
+                            annotations=self.annotations, file=output, **options)
+        return count, output.getvalue()
+
+    def test_shared_descendant_and_direct_gene_links(self):
+        count, dot = self.draw(goid_url="https://example.invalid/go/<REPLACE_THIS>",
+                               gene_url="https://example.invalid/gene/<REPLACE_THIS>")
+        self.assertEqual(count, 3)
+        self.assertIn('"GO:9100001" -> "GO:9100003"', dot)
+        self.assertIn('"GO:9100002" -> "GO:9100003"', dot)
+        self.assertIn('"GO:9100003" -> "gene:DB_A"', dot)
+        self.assertNotIn('"GO:9100001" -> "gene:DB_A"', dot)
+        self.assertIn('"GO:9100001" -> "GO:9100004"', dot)
+        self.assertIn('"GO:9100004" -> "gene:DB_C"', dot)
+        self.assertIn('"GO:9100005" -> "gene:DB_D"', dot)
+        self.assertEqual(dot.count('"gene:DB_A" [label='), 1)
+        self.assertNotIn('GO:9100006', dot)
+        self.assertIn('https://example.invalid/gene/ALPHA', dot)
+
+    def test_cutoff_and_optional_renderer_errors(self):
+        self.assertEqual(self.draw(cutoff=0)[0], 0)
+        self.assertRaisesRegex(ValueError, "graph format", self.draw, format="png")
+        with patch("go_termfinder.visualization.subprocess.run", side_effect=FileNotFoundError):
+            self.assertRaisesRegex(ValueError, "requires Graphviz", self.draw, format="svg")
+        error = subprocess.CalledProcessError(1, ["dot"], stderr="bad layout")
+        with patch("go_termfinder.visualization.subprocess.run", side_effect=error):
+            self.assertRaisesRegex(ValueError, "bad layout", self.draw, format="svg")
+
+    def test_uncorrected_colors_and_unannotated_query(self):
+        for value, expected in ((0, "orange"), (1e-8, "yellow"), (1e-6, "green"),
+                                (1e-4, "cyan"), (1e-2, "royalblue1"), (1, "burlywood2")):
+            with self.subTest(value=value):
+                _, dot = self.draw([replace(self.results[0], p_value=value, corrected_p_value=None)])
+                self.assertIn(f'fillcolor="{expected}"', dot)
+        results = TermFinder(self.ontology, self.annotations).find_terms(["G", "H"])
+        _, dot = self.draw(results)
+        self.assertIn('"GO:XXXXXXX" -> "gene:DB_G"', dot)
+
+    @unittest.skipUnless(shutil.which("dot"), "Graphviz is optional")
+    def test_graphviz_renders_svg(self):
+        count, svg = self.draw(format="svg")
+        self.assertEqual(count, 3)
+        self.assertIn("<svg", svg)
+        self.assertIn("shared descendant", svg)

@@ -44,6 +44,15 @@ class ClientTest(unittest.TestCase):
         self.assertTrue(row["FDR_RATE"].endswith("%"))
         self.assertEqual(row["ANNOTATED_GENES"], "FIRST, SECOND")
 
+    def test_html_and_dot_formats(self):
+        for format_name, snippet in (("html", "<table>"), ("dot", "digraph enrichment")):
+            with self.subTest(format=format_name):
+                result = self.run_client("--format", format_name, "--goid-url",
+                                         "https://example.invalid/go/<REPLACE_THIS>", "GENE1", "GENE2")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(snippet, result.stdout)
+                self.assertIn("https://example.invalid/go/GO:9000001", result.stdout)
+
     def test_reports_input_errors(self):
         for arguments, message in (
             ((), "provide either gene names or --genes-file"),

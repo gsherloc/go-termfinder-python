@@ -1,5 +1,13 @@
 {
    "corrected versus raw cutoff" : {
+      "html" : {
+         "count" : 2,
+         "text" : "<a name=\"table\" /><center><h3>Result Table</h3></center><p /><table align=\"center\" border=\"1\" cellpadding=\"2\" width=\"400\"><tr><td align=\"center\" bgcolor=\"#FFCC99\" nowrap width=\"100%\"><b>Terms from the Process Ontology with p-value as good or better than 0.01</b></td></tr></table><table align=\"center\" border=\"2\"><tr bgcolor=\"#CCCCFF\"><th align=\"center\">Gene Ontology term</th><th align=\"center\">Cluster frequency</th><th align=\"center\">Genome frequency of use</th><th align=\"center\">P-value</th><th align=\"center\">FDR</th><th align=\"center\">False Positives</th><th align=\"center\">Genes annotated to the term</th></tr><tr><td>Test process (GO:9000001)</td><td>2 out of 4 genes, 50.0%</td><td>5 out of 20 genes, 25.0%</td><td>0.01</td><td>12.50%</td><td>0.25</td><td>GENE2, GENE1</td></tr><tr><td>Raw only (GO:9000003)</td><td>2 out of 4 genes, 50.0%</td><td>3 out of 20 genes, 15.0%</td><td>0.004 (uncorrected)</td><td></td><td></td><td>GENE1</td></tr></table><p />"
+      },
+      "html_links" : {
+         "count" : 2,
+         "text" : "<a name=\"table\" /><center><h3>Result Table</h3></center><p /><table align=\"center\" border=\"1\" cellpadding=\"2\" width=\"400\"><tr><td align=\"center\" bgcolor=\"#FFCC99\" nowrap width=\"100%\"><b>Terms from the Process Ontology with p-value as good or better than 0.01</b></td></tr></table><table align=\"center\" border=\"2\"><tr bgcolor=\"#CCCCFF\"><th align=\"center\">Gene Ontology term</th><th align=\"center\">Cluster frequency</th><th align=\"center\">Genome frequency of use</th><th align=\"center\">P-value</th><th align=\"center\">FDR</th><th align=\"center\">False Positives</th><th align=\"center\">Genes annotated to the term</th></tr><tr><td><a href=\"https://example.invalid/go/GO:9000001\" target=\"infowin\">Test process</a></td><td>2 out of 4 genes, 50.0%</td><td>5 out of 20 genes, 25.0%</td><td>0.01</td><td>12.50%</td><td>0.25</td><td><a href=\"https://example.invalid/gene/GENE2\" target=\"infowin\">GENE2</a>, <a href=\"https://example.invalid/gene/GENE1\" target=\"infowin\">GENE1</a></td></tr><tr><td><a href=\"https://example.invalid/go/GO:9000003\" target=\"infowin\">Raw only</a></td><td>2 out of 4 genes, 50.0%</td><td>3 out of 20 genes, 15.0%</td><td>0.004 (uncorrected)</td><td></td><td></td><td><a href=\"https://example.invalid/gene/GENE1\" target=\"infowin\">GENE1</a></td></tr></table><p />"
+      },
       "text" : {
          "count" : 2,
          "text" : "-- 1 of 3 --\nGOID\tGO:9000001\nTERM\tTest process\nCORRECTED P-VALUE\t0.01\nUNCORRECTED P-VALUE\t0.005\nFDR_RATE\t12.50%\nEXPECTED_FALSE_POSITIVES\t0.25\nNUM_ANNOTATIONS\t2 of 4 in the list, vs 5 of 20 in the genome\nThe genes annotated to this node are:\nGENE2, GENE1\n\n-- 2 of 3 --\nGOID\tGO:9000003\nTERM\tRaw only\nUNCORRECTED P-VALUE\t0.004\nNUM_ANNOTATIONS\t2 of 4 in the list, vs 3 of 20 in the genome\nThe genes annotated to this node are:\nGENE1\n\n"
@@ -10,6 +18,14 @@
       }
    },
    "empty results" : {
+      "html" : {
+         "count" : 0,
+         "text" : ""
+      },
+      "html_links" : {
+         "count" : 0,
+         "text" : ""
+      },
       "text" : {
          "count" : 0,
          "text" : ""
@@ -20,6 +36,14 @@
       }
    },
    "mixed results" : {
+      "html" : {
+         "count" : 4,
+         "text" : "<a name=\"table\" /><center><h3>Result Table</h3></center><p /><table align=\"center\" border=\"1\" cellpadding=\"2\" width=\"400\"><tr><td align=\"center\" bgcolor=\"#FFCC99\" nowrap width=\"100%\"><b>Terms from the Process Ontology with p-value as good or better than 1</b></td></tr></table><table align=\"center\" border=\"2\"><tr bgcolor=\"#CCCCFF\"><th align=\"center\">Gene Ontology term</th><th align=\"center\">Cluster frequency</th><th align=\"center\">Genome frequency of use</th><th align=\"center\">P-value</th><th align=\"center\">FDR</th><th align=\"center\">False Positives</th><th align=\"center\">Genes annotated to the term</th></tr><tr><td>Test process (GO:9000001)</td><td>2 out of 4 genes, 50.0%</td><td>5 out of 20 genes, 25.0%</td><td>0.01</td><td>12.50%</td><td>0.25</td><td>GENE2, GENE1</td></tr><tr><td>Missing count (GO:9000002)</td><td>2 out of 4 genes, 50.0%</td><td>5 out of 20 genes, 25.0%</td><td>0.02</td><td>12.50%</td><td></td><td>GENE3</td></tr><tr><td>Raw only (GO:9000003)</td><td>2 out of 4 genes, 50.0%</td><td>3 out of 20 genes, 15.0%</td><td>0.004 (uncorrected)</td><td></td><td></td><td>GENE1</td></tr><tr><td>No simulated match (GO:9000004)</td><td>2 out of 4 genes, 50.0%</td><td>2 out of 20 genes, 10.0%</td><td>&lt;0.001</td><td>0.00%</td><td>0.00</td><td>GENE2</td></tr></table><p />"
+      },
+      "html_links" : {
+         "count" : 4,
+         "text" : "<a name=\"table\" /><center><h3>Result Table</h3></center><p /><table align=\"center\" border=\"1\" cellpadding=\"2\" width=\"400\"><tr><td align=\"center\" bgcolor=\"#FFCC99\" nowrap width=\"100%\"><b>Terms from the Process Ontology with p-value as good or better than 1</b></td></tr></table><table align=\"center\" border=\"2\"><tr bgcolor=\"#CCCCFF\"><th align=\"center\">Gene Ontology term</th><th align=\"center\">Cluster frequency</th><th align=\"center\">Genome frequency of use</th><th align=\"center\">P-value</th><th align=\"center\">FDR</th><th align=\"center\">False Positives</th><th align=\"center\">Genes annotated to the term</th></tr><tr><td><a href=\"https://example.invalid/go/GO:9000001\" target=\"infowin\">Test process</a></td><td>2 out of 4 genes, 50.0%</td><td>5 out of 20 genes, 25.0%</td><td>0.01</td><td>12.50%</td><td>0.25</td><td><a href=\"https://example.invalid/gene/GENE2\" target=\"infowin\">GENE2</a>, <a href=\"https://example.invalid/gene/GENE1\" target=\"infowin\">GENE1</a></td></tr><tr><td><a href=\"https://example.invalid/go/GO:9000002\" target=\"infowin\">Missing count</a></td><td>2 out of 4 genes, 50.0%</td><td>5 out of 20 genes, 25.0%</td><td>0.02</td><td>12.50%</td><td></td><td><a href=\"https://example.invalid/gene/GENE3\" target=\"infowin\">GENE3</a></td></tr><tr><td><a href=\"https://example.invalid/go/GO:9000003\" target=\"infowin\">Raw only</a></td><td>2 out of 4 genes, 50.0%</td><td>3 out of 20 genes, 15.0%</td><td>0.004 (uncorrected)</td><td></td><td></td><td><a href=\"https://example.invalid/gene/GENE1\" target=\"infowin\">GENE1</a></td></tr><tr><td><a href=\"https://example.invalid/go/GO:9000004\" target=\"infowin\">No simulated match</a></td><td>2 out of 4 genes, 50.0%</td><td>2 out of 20 genes, 10.0%</td><td>&lt;0.001</td><td>0.00%</td><td>0.00</td><td><a href=\"https://example.invalid/gene/GENE2\" target=\"infowin\">GENE2</a></td></tr></table><p />"
+      },
       "text" : {
          "count" : 4,
          "text" : "-- 1 of 4 --\nGOID\tGO:9000001\nTERM\tTest process\nCORRECTED P-VALUE\t0.01\nUNCORRECTED P-VALUE\t0.005\nFDR_RATE\t12.50%\nEXPECTED_FALSE_POSITIVES\t0.25\nNUM_ANNOTATIONS\t2 of 4 in the list, vs 5 of 20 in the genome\nThe genes annotated to this node are:\nGENE2, GENE1\n\n-- 2 of 4 --\nGOID\tGO:9000002\nTERM\tMissing count\nCORRECTED P-VALUE\t0.02\nUNCORRECTED P-VALUE\t0.007\nFDR_RATE\t12.50%\nNUM_ANNOTATIONS\t2 of 4 in the list, vs 5 of 20 in the genome\nThe genes annotated to this node are:\nGENE3\n\n-- 3 of 4 --\nGOID\tGO:9000003\nTERM\tRaw only\nUNCORRECTED P-VALUE\t0.004\nNUM_ANNOTATIONS\t2 of 4 in the list, vs 3 of 20 in the genome\nThe genes annotated to this node are:\nGENE1\n\n-- 4 of 4 --\nGOID\tGO:9000004\nTERM\tNo simulated match\nCORRECTED P-VALUE\t<0.001\nUNCORRECTED P-VALUE\t0\nFDR_RATE\t0.00%\nEXPECTED_FALSE_POSITIVES\t0.00\nNUM_ANNOTATIONS\t2 of 4 in the list, vs 2 of 20 in the genome\nThe genes annotated to this node are:\nGENE2\n\n"
@@ -30,6 +54,14 @@
       }
    },
    "strict zero cutoff" : {
+      "html" : {
+         "count" : 0,
+         "text" : ""
+      },
+      "html_links" : {
+         "count" : 0,
+         "text" : ""
+      },
       "text" : {
          "count" : 0,
          "text" : ""

@@ -5,8 +5,8 @@ Development port of [Perl GO-TermFinder 0.90](https://github.com/gsherloc/GO-Ter
 The development package supports reading OBO and GAF, reusing providers across
 queries, and hypergeometric enrichment with raw, Bonferroni-corrected, or
 simulation-corrected p-values and optional false discovery rates (FDR).
-The core uses only the Python standard library. Plain text and TSV
-reports are supported. HTML and visualization are later milestones.
+The core uses only the Python standard library. Plain text, TSV, and HTML reports are supported, along with optional
+Graphviz export.
 
 Install from the repository with `python -m pip install .`.
 
@@ -40,8 +40,8 @@ The small simulation fixture checks every returned field and draw count
 against captured Perl 0.90 output. To also run the live yeast comparison,
 set `GOTF_PERL_ROOT` to a built Perl GO-TermFinder 0.90 checkout and, where
 needed, `GOTF_PERL` to the matching Perl executable before running the tests.
-Perl-specific wrapper, Storable, legacy client, HTML, and visualization
-tests do not have Python equivalents in this milestone.
+Perl-specific wrapper, Storable, legacy client, and Perl GD image-map tests do not have Python equivalents
+in this milestone.
 
 ### Reports
 
@@ -73,3 +73,14 @@ python -m go_termfinder --obo tests/fixtures/parity.obo --gaf tests/fixtures/par
 Use `--format text` for a plain-text report, or `--genes-file genes.txt`
 to read one gene name per line. Add `--fdr --seed 17` for a reproducible
 FDR example. The installed `go-termfinder` command accepts the same options.
+
+### HTML and graphs
+
+Use `--format html > results.html` for a report you can open in a browser.
+Use `--format svg > graph.svg` for a Graphviz-rendered graph, with `dot`
+installed and on PATH. `--format dot` writes the graph description with no
+Graphviz installation required. The corresponding API functions are
+`write_html` and `write_graph`.
+
+Pass `--goid-url` or `--gene-url` with a quoted template containing
+`<REPLACE_THIS>` to make terms and genes clickable in HTML and SVG.

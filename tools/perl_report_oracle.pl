@@ -4,6 +4,7 @@ use warnings;
 use JSON::PP;
 use GO::Node;
 use GO::TermFinderReport::Text;
+use GO::TermFinderReport::Html;
 
 my ($fixture) = @ARGV;
 open my $input, '<', $fixture or die "Cannot read $fixture: $!";
@@ -31,6 +32,21 @@ for my $case (@{$data->{cases}}) {
         );
         close $stream or die "Cannot close scalar output: $!";
         $output{$case->{name}}{$format} = {text => $text, count => $count};
+    }
+    for my $template ('html', 'html_links') {
+        my $text = '';
+        open my $stream, '>', \$text or die "Cannot open scalar output: $!";
+        my %links = $template eq 'html_links' ? (
+            goidUrl => 'https://example.invalid/go/<REPLACE_THIS>',
+            geneUrl => 'https://example.invalid/gene/<REPLACE_THIS>',
+        ) : ();
+        my $count = GO::TermFinderReport::Html->new->print(
+            pvalues => \@results, numGenes => $data->{query_size},
+            totalNum => $data->{background_size}, pvalueCutOff => $case->{cutoff},
+            aspect => 'P', fh => $stream, %links,
+        );
+        close $stream or die "Cannot close scalar output: $!";
+        $output{$case->{name}}{$template} = {text => $text, count => $count};
     }
 }
 
