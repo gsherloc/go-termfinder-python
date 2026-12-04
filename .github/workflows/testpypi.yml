@@ -1,0 +1,54 @@
+name: TestPyPI prerelease
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload the verified distributions to TestPyPI
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build and check distribution metadata
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Test the installed wheel
+        run: |
+          python -m pip install --no-deps dist/*.whl
+          python -m unittest discover -s tests -v
+          python -m go_termfinder --obo tests/fixtures/parity.obo --gaf tests/fixtures/parity.gaf \
+            --format html GENE1 GENE2 > report.html
+          grep -F 'GO:9000001' report.html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: python-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          repository-url: https://test.pypi.org/legacy/
