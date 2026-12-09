@@ -1,5 +1,6 @@
 """Optional Graphviz export for enrichment results."""
 
+from html import escape
 import json
 import subprocess
 import sys
@@ -15,14 +16,49 @@ def _quoted(value):
     return json.dumps(value, ensure_ascii=False)
 
 
+_PVALUE_BANDS = (
+    ("1e-10", "orange"),
+    ("1e-8", "yellow"),
+    ("1e-6", "green"),
+    ("1e-4", "cyan"),
+    ("1e-2", "royalblue1"),
+)
+_CONTEXT_COLOR = "burlywood2"
+
+
 def _color(value):
-    for cutoff, color in (
-        (1e-10, "orange"), (1e-8, "yellow"), (1e-6, "green"),
-        (1e-4, "cyan"), (1e-2, "royalblue1"),
-    ):
-        if value <= cutoff:
+    for cutoff, color in _PVALUE_BANDS:
+        if value <= float(cutoff):
             return color
-    return "burlywood2"
+    return _CONTEXT_COLOR
+
+
+def _legend(shown, has_context):
+    corrected = {row.corrected_p_value is not None for row in shown.values()}
+    if corrected == {True}:
+        title = "Corrected p-value"
+    elif corrected == {False}:
+        title = "Raw p-value"
+    else:
+        title = "P-value (corrected when available)"
+
+    cells = []
+    lower = None
+    for upper, color in _PVALUE_BANDS:
+        label = f"p <= {upper}" if lower is None else f"{lower} < p <= {upper}"
+        cells.append(f'<TD BGCOLOR="{color}">{escape(label)}</TD>')
+        lower = upper
+    label = f"p > {lower}"
+    if has_context:
+        label += " or context term"
+    cells.append(f'<TD BGCOLOR="{_CONTEXT_COLOR}">{escape(label)}</TD>')
+
+    return (
+        '  labelloc=b;',
+        '  label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">'
+        f'<TR><TD COLSPAN="{len(cells)}"><B>{title}</B></TD></TR>'
+        f'<TR>{"".join(cells)}</TR></TABLE>>;',
+    )
 
 
 def write_graph(results, *, ontology, annotations, file=None, format="dot", cutoff=1.0,
@@ -53,11 +89,13 @@ def write_graph(results, *, ontology, annotations, file=None, format="dot", cuto
                 gene_edges.add((go_id, db_id))
 
     lines = ['digraph enrichment {', '  node [shape=box, style=filled];']
+    if shown:
+        lines.extend(_legend(shown, bool(nodes - shown.keys())))
     for go_id in sorted(nodes):
         term = ontology.term(go_id)
         result = shown.get(go_id)
         name = term.name if term else result.term
-        attributes = {"label": f"{name}\n{go_id}", "fillcolor": "burlywood2"}
+        attributes = {"label": f"{name}\n{go_id}", "fillcolor": _CONTEXT_COLOR}
         if result is not None:
             value = result.p_value if result.corrected_p_value is None else result.corrected_p_value
             attributes["fillcolor"] = _color(value)

@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 from go_termfinder import Annotations, Ontology, TermFinder, write_graph
 
@@ -68,9 +69,34 @@ class GraphTest(unittest.TestCase):
         _, dot = self.draw(results)
         self.assertIn('"GO:XXXXXXX" -> "gene:DB_G"', dot)
 
+    def test_legend_labels_and_colors(self):
+        count, dot = self.draw()
+        self.assertEqual(count, 3)
+        self.assertIn("<B>Corrected p-value</B>", dot)
+        for color, label in (
+            ("orange", "p &lt;= 1e-10"),
+            ("yellow", "1e-10 &lt; p &lt;= 1e-8"),
+            ("green", "1e-8 &lt; p &lt;= 1e-6"),
+            ("cyan", "1e-6 &lt; p &lt;= 1e-4"),
+            ("royalblue1", "1e-4 &lt; p &lt;= 1e-2"),
+            ("burlywood2", "p &gt; 1e-2 or context term"),
+        ):
+            with self.subTest(color=color):
+                self.assertIn(f'<TD BGCOLOR="{color}">{label}</TD>', dot)
+
+        raw = replace(self.results[0], corrected_p_value=None)
+        self.assertIn("<B>Raw p-value</B>", self.draw([raw])[1])
+        self.assertIn("<B>P-value (corrected when available)</B>",
+                      self.draw([raw, self.results[1]])[1])
+        self.assertNotIn("labelloc", self.draw(cutoff=0)[1])
+
     @unittest.skipUnless(shutil.which("dot"), "Graphviz is optional")
     def test_graphviz_renders_svg(self):
         count, svg = self.draw(format="svg")
         self.assertEqual(count, 3)
-        self.assertIn("<svg", svg)
-        self.assertIn("shared descendant", svg)
+        root = ElementTree.fromstring(svg)
+        self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+        labels = {element.text for element in root.iter("{http://www.w3.org/2000/svg}text")}
+        self.assertIn("shared descendant", labels)
+        self.assertIn("Corrected p-value", labels)
+        self.assertIn("p <= 1e-10", labels)
