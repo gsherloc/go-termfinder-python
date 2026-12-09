@@ -90,6 +90,21 @@ class GraphTest(unittest.TestCase):
                       self.draw([raw, self.results[1]])[1])
         self.assertNotIn("labelloc", self.draw(cutoff=0)[1])
 
+    def test_tooltips_include_query_genes_and_available_p_values(self):
+        result = replace(self.results[0], p_value=0.001, corrected_p_value=0.003,
+                         annotated_genes={"DB_B": 'B "quoted"', "DB_A": "A & B"})
+        _, dot = self.draw([result], goid_url="https://example.invalid/go/<REPLACE_THIS>")
+        result_node = next(line for line in dot.splitlines()
+                           if line.startswith(f'  "{result.go_id}" ['))
+        self.assertIn("Raw p-value: 0.001 | Corrected p-value: 0.003", result_node)
+        self.assertIn(r'Query genes (2): A & B, B \"quoted\"', result_node)
+        self.assertIn(f'URL="https://example.invalid/go/{result.go_id}"', result_node)
+        self.assertEqual(dot.count("tooltip="), 1)
+
+        raw = replace(result, corrected_p_value=None)
+        self.assertIn("Raw p-value: 0.001 | Query genes (2)", self.draw([raw])[1])
+        self.assertNotIn("Corrected p-value:", self.draw([raw])[1])
+
     @unittest.skipUnless(shutil.which("dot"), "Graphviz is optional")
     def test_graphviz_renders_svg(self):
         count, svg = self.draw(format="svg")
@@ -100,3 +115,8 @@ class GraphTest(unittest.TestCase):
         self.assertIn("shared descendant", labels)
         self.assertIn("Corrected p-value", labels)
         self.assertIn("p <= 1e-10", labels)
+        tooltips = [element.attrib["{http://www.w3.org/1999/xlink}title"]
+                    for element in root.iter("{http://www.w3.org/2000/svg}a")]
+        self.assertEqual(len(tooltips), count)
+        self.assertTrue(all("Raw p-value:" in tip and "Corrected p-value:" in tip
+                            and "Query genes (" in tip for tip in tooltips))

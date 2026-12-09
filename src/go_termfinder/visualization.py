@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 
-from .reporting import _report_url, _selected
+from .reporting import _genes, _probability, _report_url, _selected
 
 
 def _attributes(**attributes):
@@ -61,6 +61,14 @@ def _legend(shown, has_context):
     )
 
 
+def _result_tooltip(result):
+    details = [f"{result.go_id} · {result.term}", f"Raw p-value: {_probability(result.p_value)}"]
+    if result.corrected_p_value is not None:
+        details.append(f"Corrected p-value: {_probability(result.corrected_p_value)}")
+    details.append(f"Query genes ({len(result.annotated_genes)}): {_genes(result) or 'None'}")
+    return " | ".join(details)
+
+
 def write_graph(results, *, ontology, annotations, file=None, format="dot", cutoff=1.0,
                 goid_url=None, gene_url=None):
     """Write an enrichment graph as DOT, or as SVG using the optional dot command."""
@@ -99,6 +107,7 @@ def write_graph(results, *, ontology, annotations, file=None, format="dot", cuto
         if result is not None:
             value = result.p_value if result.corrected_p_value is None else result.corrected_p_value
             attributes["fillcolor"] = _color(value)
+            attributes["tooltip"] = _result_tooltip(result)
         if goid_url is not None:
             attributes["URL"] = _report_url(goid_url, go_id)
         lines.append(f"  {_quoted(go_id)} [{_attributes(**attributes)}];")
