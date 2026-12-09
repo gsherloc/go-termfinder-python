@@ -85,6 +85,8 @@ def write_graph(results, *, ontology, annotations, file=None, format="dot", cuto
             raise ValueError("SVG output requires Graphviz dot on PATH") from error
         except subprocess.CalledProcessError as error:
             raise ValueError(f"Graphviz failed: {error.stderr.strip()}") from error
+        if not output.strip():
+            raise ValueError("Graphviz produced no SVG output")
     stream = sys.stdout if file is None else file
     stream.write(output)
     return len(shown)

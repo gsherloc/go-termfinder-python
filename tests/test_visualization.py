@@ -47,6 +47,17 @@ class GraphTest(unittest.TestCase):
         with patch("go_termfinder.visualization.subprocess.run", side_effect=error):
             self.assertRaisesRegex(ValueError, "bad layout", self.draw, format="svg")
 
+    def test_empty_svg_output_raises_before_writing(self):
+        for stdout in ("", " \n"):
+            with self.subTest(stdout=stdout):
+                output = StringIO()
+                response = subprocess.CompletedProcess(["dot", "-Tsvg"], 0, stdout=stdout)
+                with patch("go_termfinder.visualization.subprocess.run", return_value=response):
+                    with self.assertRaisesRegex(ValueError, "Graphviz produced no SVG output"):
+                        write_graph(self.results, ontology=self.ontology, annotations=self.annotations,
+                                    file=output, format="svg")
+                self.assertEqual(output.getvalue(), "")
+
     def test_uncorrected_colors_and_unannotated_query(self):
         for value, expected in ((0, "orange"), (1e-8, "yellow"), (1e-6, "green"),
                                 (1e-4, "cyan"), (1e-2, "royalblue1"), (1, "burlywood2")):
