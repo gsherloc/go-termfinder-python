@@ -166,13 +166,14 @@ class Annotations:
         """
         annotations = defaultdict(lambda: defaultdict(set))
         for db_id, by_aspect in terms.items():
+            gene_terms = annotations[db_id]
             for aspect, go_ids in by_aspect.items():
                 if aspect not in _NAMESPACES:
                     raise ValueError(f"Invalid aspect {aspect!r} for {db_id}")
                 for go_id in go_ids:
                     if not _GO_ID.fullmatch(go_id):
                         raise ValueError(f"Invalid GO ID {go_id!r} for {db_id}")
-                    annotations[db_id][aspect].add(go_id)
+                    gene_terms[aspect].add(go_id)
         names = names or {}
         lookup, exact_names = defaultdict(set), defaultdict(set)
         standards, exact_standard = defaultdict(set), defaultdict(set)

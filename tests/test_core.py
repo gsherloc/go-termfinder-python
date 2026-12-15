@@ -61,14 +61,41 @@ class ProvidersTest(unittest.TestCase):
         unannotated = Annotations.from_mapping({}, {"DB9": ("GENE9",)})
         self.assertEqual(unannotated.resolve("GENE9"), "DB9")
         self.assertEqual(unannotated.go_ids("DB9", "P"), frozenset())
+
+    def test_annotations_from_mapping_keeps_empty_genes_in_background(self):
+        annotations = Annotations.from_mapping({
+            "A": {"P": ["GO:9000001"]},
+            "B": {"P": ["GO:9000001"]},
+            "C": {},
+            "D": {"P": []},
+        })
+        ontology = Ontology.from_obo(FIXTURES / "parity.obo", aspect="P")
+        finder = TermFinder(ontology, annotations)
+        self.assertEqual(set(annotations.database_ids), {"A", "B", "C", "D"})
+        self.assertEqual(finder.total_num_genes, 4)
+        result, = finder.find_terms(["A", "B"])
+        self.assertEqual(result.go_id, "GO:9000001")
+        self.assertEqual(result.p_value, 1 / 6)
+
     def test_missing_parents_can_be_ignored(self):
-        base = (FIXTURES / "parity.obo").read_text()
+        obo = """format-version: 1.2
+
+[Term]
+id: GO:9000001
+name: orphan
+namespace: biological_process
+is_a: GO:9999999
+
+[Term]
+id: GO:0008150
+name: biological_process
+namespace: biological_process
+"""
         with TemporaryDirectory() as directory:
             path = Path(directory) / "gap.obo"
-            path.write_text(base.replace("is_a: GO:0008150", "is_a: GO:9999999"))
+            path.write_text(obo)
             with self.assertWarnsRegex(UserWarning, "Ignored 1 edges"):
                 ontology = Ontology.from_obo(path, missing_parents="ignore")
-            # The term above the gap becomes parentless; the namespace term stays the root
             self.assertEqual(ontology.root_id, "GO:0008150")
             self.assertEqual(ontology.ancestors("GO:9000001"), frozenset())
             self.assertRaisesRegex(ValueError, "missing_parents", Ontology.from_obo, path, missing_parents="drop")
