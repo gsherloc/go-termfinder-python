@@ -103,6 +103,16 @@ query and background annotation counts, and the contributing genes.
 Simulation and FDR fields are populated when requested. For other output
 formats, see `write_text`, `write_html`, and `write_graph`.
 
+Annotations held in memory, for example read from a database, can be
+loaded without writing a GAF. Leave NOT annotations out:
+
+```python
+annotations = Annotations.from_mapping(
+    {"DB1": {"P": {"GO:9000002"}}, "DB2": {"P": {"GO:9000001"}}},
+    names={"DB1": ("GENE1", "first"), "DB2": ("GENE2",)},
+)
+```
+
 ## Run the tests
 
 Run `python -m unittest discover -s tests -v` against the installed package.

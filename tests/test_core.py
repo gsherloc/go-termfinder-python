@@ -36,6 +36,32 @@ class ProvidersTest(unittest.TestCase):
                     path.write_text(base.replace("is_a: GO:0008150", f"is_a: {parent}"))
                     self.assertRaisesRegex(ValueError, message, Ontology.from_obo, path)
 
+    def test_annotations_from_mapping_match_gaf(self):
+        from_gaf = Annotations.from_gaf(FIXTURES / "parity.gaf")
+        terms = {db_id: {aspect: from_gaf.go_ids(db_id, aspect) for aspect in "PFC"
+                         if from_gaf.go_ids(db_id, aspect)}
+                 for db_id in from_gaf.database_ids}
+        names = {"DB1": ("GENE1", "first")}
+        from_memory = Annotations.from_mapping(terms, names)
+        self.assertEqual(set(from_memory.database_ids), set(from_gaf.database_ids))
+        for db_id in from_gaf.database_ids:
+            self.assertEqual(from_memory.go_ids(db_id, "P"), from_gaf.go_ids(db_id, "P"))
+        self.assertEqual(from_memory.resolve("first"), "DB1")
+        self.assertEqual(from_memory.resolve("gene1"), "DB1")
+        self.assertEqual(from_memory.resolve("DB2"), "DB2")
+        self.assertIsNone(from_memory.resolve("ABSENT"))
+
+        ontology = Ontology.from_obo(FIXTURES / "parity.obo", aspect="P")
+        expected = TermFinder(ontology, from_gaf).find_terms(["DB1", "DB2"])
+        self.assertEqual(TermFinder(ontology, from_memory).find_terms(["DB1", "DB2"]), expected)
+
+    def test_annotations_from_mapping_validation(self):
+        self.assertRaisesRegex(ValueError, "Invalid aspect", Annotations.from_mapping, {"DB1": {"X": {"GO:0008150"}}})
+        self.assertRaisesRegex(ValueError, "Invalid GO ID", Annotations.from_mapping, {"DB1": {"P": {"8150"}}})
+        unannotated = Annotations.from_mapping({}, {"DB9": ("GENE9",)})
+        self.assertEqual(unannotated.resolve("GENE9"), "DB9")
+        self.assertEqual(unannotated.go_ids("DB9", "P"), frozenset())
+
     def test_gaf_malformed_lines_are_skipped(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "annotations.gaf"
