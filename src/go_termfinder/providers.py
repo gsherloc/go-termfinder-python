@@ -18,8 +18,23 @@ class Term:
 
 
 class Ontology:
-    def __init__(self, aspect, terms, aliases):
+    def __init__(self, aspect, terms, aliases, *, missing_parents="error"):
+        """missing_parents="ignore" drops edges to parents absent from terms,
+        with a warning, instead of raising; the affected terms lose the
+        ancestors above the gap."""
+        if missing_parents not in {"error", "ignore"}:
+            raise ValueError("missing_parents must be 'error' or 'ignore'")
         self.aspect = aspect
+        missing = {(term.go_id, parent) for term in terms.values()
+                   for parent in term.parents if parent not in terms}
+        if missing and missing_parents == "error":
+            go_id, parent = min(missing)
+            raise ValueError(f"Missing OBO parent {parent} of {go_id}")
+        if missing:
+            warnings.warn(f"Ignored {len(missing)} edges to parents missing from the "
+                          f"{_NAMESPACES[aspect]} ontology", stacklevel=2)
+            terms = {go_id: Term(term.go_id, term.name, tuple(p for p in term.parents if p in terms))
+                     for go_id, term in terms.items()}
         self._terms = terms
         self._aliases = aliases
         children = defaultdict(list)
@@ -27,13 +42,14 @@ class Ontology:
         for term in terms.values():
             remaining[term.go_id] = len(term.parents)
             for parent in term.parents:
-                if parent not in terms:
-                    raise ValueError(f"Missing OBO parent {parent} of {term.go_id}")
                 children[parent].append(term.go_id)
         roots = [go_id for go_id, count in remaining.items() if count == 0]
         if not roots:
             raise ValueError(f"No root found for {_NAMESPACES[aspect]}")
-        self.root_id = roots[0]
+        # Several parentless terms (e.g. after ignoring missing parents): the
+        # root is the term named after the namespace, as in GO.
+        named = [go_id for go_id in roots if terms[go_id].name == _NAMESPACES[aspect]]
+        self.root_id = named[0] if len(roots) > 1 and named else roots[0]
         queue = deque(roots)
         self._ancestors = {}
         while queue:
@@ -50,7 +66,7 @@ class Ontology:
             raise ValueError("Cycle in OBO parent relationships")
 
     @classmethod
-    def from_obo(cls, path, *, aspect="P"):
+    def from_obo(cls, path, *, aspect="P", missing_parents="error"):
         """Read the selected aspect and follow is_a and part_of edges."""
         if aspect not in _NAMESPACES:
             raise ValueError("aspect must be P, F, or C")
@@ -68,7 +84,7 @@ class Ontology:
                                if entry.startswith("part_of "))
                 terms[go_id] = Term(go_id, name.replace(chr(92), ""), tuple(dict.fromkeys(parents)))
                 aliases.update((alias.split()[0], go_id) for alias in record.get("alt_id", []))
-        return cls(aspect, terms, aliases)
+        return cls(aspect, terms, aliases, missing_parents=missing_parents)
 
     def term(self, go_id):
         """Return a primary term for a primary or alternative ID."""

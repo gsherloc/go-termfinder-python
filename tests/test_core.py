@@ -61,6 +61,17 @@ class ProvidersTest(unittest.TestCase):
         unannotated = Annotations.from_mapping({}, {"DB9": ("GENE9",)})
         self.assertEqual(unannotated.resolve("GENE9"), "DB9")
         self.assertEqual(unannotated.go_ids("DB9", "P"), frozenset())
+    def test_missing_parents_can_be_ignored(self):
+        base = (FIXTURES / "parity.obo").read_text()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "gap.obo"
+            path.write_text(base.replace("is_a: GO:0008150", "is_a: GO:9999999"))
+            with self.assertWarnsRegex(UserWarning, "Ignored 1 edges"):
+                ontology = Ontology.from_obo(path, missing_parents="ignore")
+            # The term above the gap becomes parentless; the namespace term stays the root
+            self.assertEqual(ontology.root_id, "GO:0008150")
+            self.assertEqual(ontology.ancestors("GO:9000001"), frozenset())
+            self.assertRaisesRegex(ValueError, "missing_parents", Ontology.from_obo, path, missing_parents="drop")
 
     def test_gaf_malformed_lines_are_skipped(self):
         with TemporaryDirectory() as directory:
