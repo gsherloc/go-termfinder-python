@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from go_termfinder import Annotations, Ontology, TermFinder
+from go_termfinder import UNANNOTATED_GO_ID, Annotations, Ontology, TermFinder
 from go_termfinder.enrichment import _upper_tail
 from go_termfinder.simulation import _discovery_totals, _fdr_summary
 
@@ -75,7 +75,8 @@ class SimulationTest(unittest.TestCase):
         finder = TermFinder(self.ontology, self.annotations, total_num_genes=6)
         with patch.object(finder, "_sample_ids", return_value=[None, None]):
             result, = finder.find_terms(["UNKNOWN1", "UNKNOWN2"], calculate_fdr=True)
-        self.assertEqual(result.go_id, "GO:XXXXXXX")
+        self.assertEqual(result.go_id, UNANNOTATED_GO_ID)
+        self.assertEqual(UNANNOTATED_GO_ID, "GO:XXXXXXX")
         self.assertAlmostEqual(result.p_value, 1 / 15)
         self.assertEqual(result.fdr_observations, 1)
 

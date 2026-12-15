@@ -10,7 +10,9 @@ from typing import Optional
 from .providers import AmbiguousGene
 from .simulation import CORRECTION_DRAWS, FDR_DRAWS, _discovery_totals, _fdr_summary
 
-_UNANNOTATED = "GO:XXXXXXX"
+# Pseudo-term for genes with no annotation in the aspect. As in Perl
+# GO::TermFinder it is tested like any term and can appear in results.
+UNANNOTATED_GO_ID = "GO:XXXXXXX"
 _UNKNOWN_PREFIX = "NO_DETERMINED_DATABASE_ID_"
 
 
@@ -74,7 +76,7 @@ class TermFinder:
         self.total_num_genes = max(len(ids), total_num_genes or 0)
         self._term_cache = {}
         self._background = Counter(go_id for db_id in ids for go_id in self._gene_terms(db_id))
-        self._background[_UNANNOTATED] += self.total_num_genes - len(ids)
+        self._background[UNANNOTATED_GO_ID] += self.total_num_genes - len(ids)
 
     def _resolve(self, genes):
         if isinstance(genes, str):
@@ -110,7 +112,7 @@ class TermFinder:
             if not direct_root:
                 terms.discard(root)
             if not has_annotation:
-                terms.add(_UNANNOTATED)
+                terms.add(UNANNOTATED_GO_ID)
             self._term_cache[db_id] = frozenset(terms)
         return self._term_cache[db_id]
 
@@ -123,7 +125,7 @@ class TermFinder:
     def _simulation_pvalues(self, rng, size):
         counts = Counter()
         for db_id in self._sample_ids(rng, size):
-            counts.update(self._gene_terms(db_id) if db_id is not None else (_UNANNOTATED,))
+            counts.update(self._gene_terms(db_id) if db_id is not None else (UNANNOTATED_GO_ID,))
         return sorted(_upper_tail(count, size, self._background[go_id], self.total_num_genes)
                       for go_id, count in counts.items() if count >= 2)
 

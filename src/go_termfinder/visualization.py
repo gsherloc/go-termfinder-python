@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 
+from .enrichment import UNANNOTATED_GO_ID
 from .reporting import _genes, _probability, _report_url, _selected
 
 
@@ -92,7 +93,7 @@ def write_graph(results, *, ontology, annotations, file=None, format="dot", cuto
                     nodes.update(ancestors)
                     genes[db_id] = name
                     gene_edges.add((term.go_id, db_id))
-            if go_id == "GO:XXXXXXX":
+            if go_id == UNANNOTATED_GO_ID:
                 genes[db_id] = name
                 gene_edges.add((go_id, db_id))
 
