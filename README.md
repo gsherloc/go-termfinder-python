@@ -103,14 +103,58 @@ query and background annotation counts, and the contributing genes.
 Simulation and FDR fields are populated when requested. For other output
 formats, see `write_text`, `write_html`, and `write_graph`.
 
-Annotations held in memory, for example read from a database, can be
-loaded without writing a GAF. Leave NOT annotations out:
+### Load annotations from a database or in-memory mapping
+
+Use `Annotations.from_mapping` with a mapping from database IDs to their
+GO IDs by aspect (`P`, `F`, or `C`). Supply only positive annotations and
+exclude records with the `NOT` qualifier. In the optional `names` mapping,
+list the standard name first, followed by any aliases. Genes explicitly
+listed in the annotation mapping count toward the default background,
+including genes with an empty annotation mapping.
 
 ```python
+from go_termfinder import Annotations
+
 annotations = Annotations.from_mapping(
-    {"DB1": {"P": {"GO:9000002"}}, "DB2": {"P": {"GO:9000001"}}},
-    names={"DB1": ("GENE1", "first"), "DB2": ("GENE2",)},
+    {
+        "DB1": {"P": {"GO:9000002"}},
+        "DB2": {"P": {"GO:9000001"}},
+        "DB3": {},
+    },
+    names={"DB1": ("GENE1", "first"), "DB2": ("GENE2",), "DB3": ("GENE3",)},
 )
+```
+
+### Handle missing ontology parents
+
+By default, `Ontology.from_obo` raises `ValueError` if a parent term is
+missing from the selected aspect. If you intentionally use an incomplete
+ontology, opt in to dropping those edges. The loader emits a warning
+reporting how many edges it skipped. Terms below a gap can lose ancestors,
+which can affect enrichment counts and p-values.
+
+```python
+from go_termfinder import Ontology
+
+ontology = Ontology.from_obo("incomplete-go.obo", aspect="P", missing_parents="ignore")
+```
+
+The same keyword is available on the `Ontology` constructor when building an
+ontology from in-memory terms. This option is available through the Python API.
+
+### Filter the unannotated result from reports
+
+Genes with no usable annotation in the selected aspect are counted under
+the pseudo-term identified by `UNANNOTATED_GO_ID`. It can appear in
+enrichment results and participates in multiple-testing correction. To hide
+it from a report, filter the results after calling `find_terms`.
+
+```python
+from go_termfinder import UNANNOTATED_GO_ID, write_tsv
+
+results = finder.find_terms(["GENE1", "GENE2"])
+display_results = [result for result in results if result.go_id != UNANNOTATED_GO_ID]
+write_tsv(display_results, query_size=finder.query_size, background_size=finder.total_num_genes)
 ```
 
 ## Run the tests
