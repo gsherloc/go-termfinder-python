@@ -1,6 +1,7 @@
 import itertools
 from math import comb
 from pathlib import Path
+from random import Random
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -103,6 +104,27 @@ class EnrichmentTest(unittest.TestCase):
                         expected = sum(sum(gene < successes for gene in subset) >= hits
                                        for subset in subsets) / comb(population, sample)
                         self.assertEqual(_upper_tail(hits, sample, successes, population), expected)
+
+    def test_exact_tails_match_direct_sum_at_genome_scale(self):
+        def direct(hits, sample, successes, population):
+            minimum = max(0, sample - (population - successes))
+            maximum = min(sample, successes)
+            if hits <= minimum:
+                return 1.0
+            if hits > maximum:
+                return 0.0
+            return sum(comb(successes, count) * comb(population - successes, sample - count)
+                       for count in range(hits, maximum + 1)) / comb(population, sample)
+
+        rng = Random(5)
+        for _ in range(300):
+            population = rng.randint(1000, 7000)
+            sample = rng.randint(1, 600)
+            successes = rng.randint(0, population)
+            hits = rng.randint(0, min(sample, successes) + 1)
+            with self.subTest(hits=hits, sample=sample, successes=successes, population=population):
+                self.assertEqual(_upper_tail(hits, sample, successes, population),
+                                 direct(hits, sample, successes, population))
 
 
 if __name__ == "__main__":

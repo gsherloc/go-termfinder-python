@@ -37,8 +37,17 @@ def _upper_tail(hits, sample, successes, population):
         return 1.0
     if hits > maximum:
         return 0.0
-    numerator = sum(comb(successes, count) * comb(population - successes, sample - count)
-                    for count in range(hits, maximum + 1))
+    # Sum C(K, i) C(N - K, n - i) for i = hits..maximum, updating both binomial
+    # coefficients from the previous term instead of recomputing them. Both
+    # divisions are exact, so the sum is the same integer as before.
+    with_term = comb(successes, hits)
+    without_term = comb(population - successes, sample - hits)
+    numerator = 0
+    for count in range(hits, maximum + 1):
+        numerator += with_term * without_term
+        with_term = with_term * (successes - count) // (count + 1)
+        if count < maximum:
+            without_term = without_term * (sample - count) // (population - successes - sample + count + 1)
     return numerator / comb(population, sample)
 
 
